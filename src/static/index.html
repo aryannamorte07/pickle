@@ -15,6 +15,8 @@ h2{font-size:22px;margin:0 0 6px}h3{font-size:17px;margin:0 0 10px}
 p{margin:0 0 12px}.dim{color:var(--dim)}.small{font-size:14px}
 button,select,.file{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:9px 15px;cursor:pointer}
 button.main,.file{background:var(--go);border-color:var(--go);color:#fff;display:inline-block}
+#link{font:inherit;border:1px solid var(--line);border-radius:8px;padding:9px 12px;flex:1;min-width:0}#link:focus-visible{outline:3px solid #7fc4a0;outline-offset:2px}
+#filelabel.off{opacity:.45;pointer-events:none}
 button:disabled{opacity:.45;cursor:default}
 button:focus-visible,select:focus-visible,.file:focus-within{outline:3px solid #7fc4a0;outline-offset:2px}
 header button{background:none;color:#fff;border-color:#ffffff55}
@@ -50,8 +52,15 @@ dialog{border:0;border-radius:12px;padding:20px;max-width:680px;width:94vw}dialo
   <div class="card">
     <h2>Upload a match</h2>
     <p>Singles or doubles. The report covers positioning, shot choice, where to go when opponents hit, and where the ball meets the paddle.</p>
-    <label class="file">Choose video<input id="file" type="file" accept="video/*" style="position:absolute;opacity:0;width:1px"></label>
-    <div id="up" hidden style="margin-top:14px"><progress id="upbar" max="1" value="0" aria-label="Upload progress"></progress><span class="small dim">Copying the video. It stays on this computer.</span></div>
+    <div class="row">
+      <label class="file" id="filelabel">Choose video<input id="file" type="file" accept="video/*" style="position:absolute;opacity:0;width:1px"></label>
+      <span class="dim">or</span>
+      <form id="linkform" class="row" style="flex:1 1 320px;flex-wrap:nowrap">
+        <input id="link" type="url" required placeholder="https://" aria-label="Video link" autocomplete="off">
+        <button class="main" id="linkgo" style="white-space:nowrap">Use link</button>
+      </form>
+    </div>
+    <div id="up" hidden style="margin-top:14px"><progress id="upbar" max="1" value="0" aria-label="Video progress"></progress><span class="small dim" id="uptext" aria-live="polite"></span></div>
   </div>
   <div class="card"><h3>Filming tips</h3>
     <p class="small" style="margin:0">Put the phone on a tripod behind one baseline, as high as you can, with all four corners in view, and don't move it. Film one game at a time so players don't switch ends. Use 60 frames a second or more, with sound: at 30 the ball moves too far between frames to see where it meets the paddle.</p></div>
@@ -118,11 +127,24 @@ $('home').onclick=home;
 async function open(x){id=x;const s=await api(`/api/matches/${id}/status`);
   if(s.state==='done')return results();if(s.state==='running')return wait();mark();if(s.state==='failed')fail('The analysis stopped: '+s.message)}
 
-$('file').onchange=()=>{const f=$('file').files[0];if(!f)return;fail('');$('up').hidden=false;
+function busy(text){const on=!!text;$('up').hidden=!on;$('uptext').textContent=text||'';$('upbar').value=0;$('file').disabled=$('link').disabled=$('linkgo').disabled=on;$('filelabel').classList.toggle('off',on)}
+let linking;
+$('linkform').onsubmit=async e=>{e.preventDefault();fail('');const url=$('link').value;busy('Starting');const me=linking={};
+  try{const r=await api('/api/links',{url});
+    for(;;){const s=await api('/api/links/'+r.id);
+      if(s.state==='failed')throw Error(s.message);
+      if(s.state==='done')break;
+      if(s.progress==null)$('upbar').removeAttribute('value');else $('upbar').value=s.progress;
+      $('uptext').textContent=s.message+(s.progress==null?'':` ${Math.round(s.progress*100)}%`);
+      await new Promise(f=>setTimeout(f,500))}
+    busy();$('link').value='';if(me===linking&&!$('s-upload').hidden){id=r.id;mark()}}
+  catch(x){busy();fail(x.message)}};
+
+$('file').onchange=()=>{const f=$('file').files[0];if(!f)return;fail('');busy('Copying the video. It stays on this computer.');
   const d=new FormData();d.append('video',f);const x=new XMLHttpRequest();x.open('POST','/api/matches');
   x.upload.onprogress=e=>$('upbar').value=e.loaded/e.total;
-  x.onerror=()=>{$('up').hidden=true;fail('The upload failed. Is the app still running?')};
-  x.onload=()=>{$('up').hidden=true;$('file').value='';let r={};try{r=JSON.parse(x.response)}catch{}
+  x.onerror=()=>{busy();fail('The upload failed. Is the app still running?')};
+  x.onload=()=>{busy();$('file').value='';let r={};try{r=JSON.parse(x.response)}catch{}
     if(x.status!==200)return fail(r.error||'The upload failed.');id=r.id;mark()};x.send(d)};
 
 function mark(){show('court');corners=[];$('first').src=`/files/${id}/first.jpg`;draw()}

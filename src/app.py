@@ -9,7 +9,7 @@ from pathlib import Path
 import cv2
 from flask import Flask, abort, jsonify, request, send_from_directory
 
-from coach import pipeline, shots, vision
+from coach import download, pipeline, shots, vision
 from coach.court import Court, ideal_position
 from coach.feedback import build_report
 
@@ -20,6 +20,7 @@ ALLOWED = {".mp4", ".mov", ".m4v", ".avi", ".mkv", ".webm"}
 app = Flask(__name__, static_folder="static", static_url_path="/static")
 app.config["MAX_CONTENT_LENGTH"] = 8 * 1024 ** 3
 jobs = {}  # progress of running analyses; finished ones live on disk
+downloads = {}  # progress of videos being fetched from links
 one_at_a_time = threading.Lock()
 saving = threading.Lock()
 
@@ -63,6 +64,12 @@ def upload():
     VIDEOS.mkdir(exist_ok=True)
     video = VIDEOS / (match_id + ext)
     file.save(video)
+    add_match(match_id, video, file.filename)
+    return jsonify(id=match_id, name=file.filename)
+
+
+def add_match(match_id, video, name):
+    """Register a saved video, however it arrived. Unreadable ones are removed."""
     try:
         cap = vision.open_video(video)
         ok, frame = cap.read()
@@ -75,8 +82,36 @@ def upload():
     out = OUTPUTS / match_id
     out.mkdir(parents=True)
     cv2.imwrite(str(out / "first.jpg"), vision.shrink(frame))
-    (out / "match.json").write_text(json.dumps({"name": file.filename, "video": video.name}))
-    return jsonify(id=match_id, name=file.filename)
+    (out / "match.json").write_text(json.dumps({"name": name, "video": video.name}))
+
+
+@app.post("/api/links")
+def from_link():
+    url = download.check_link((request.get_json() or {}).get("url"))
+    match_id = uuid.uuid4().hex
+    VIDEOS.mkdir(exist_ok=True)
+    job = downloads[match_id] = {"state": "running", "progress": None, "message": "Starting"}
+
+    def work():
+        try:
+            video, title = download.fetch(url, VIDEOS, match_id, lambda f, m: job.update(progress=f, message=m))
+            add_match(match_id, video, title)
+            job.update(state="done", progress=1)
+        except ValueError as e:
+            job.update(state="failed", message=str(e))
+        except Exception:
+            traceback.print_exc()
+            job.update(state="failed", message="The video couldn't be downloaded. Details are in the terminal.")
+
+    threading.Thread(target=work, daemon=True).start()
+    return jsonify(id=match_id)
+
+
+@app.get("/api/links/<match_id>")
+def link_status(match_id):
+    if match_id not in downloads:
+        abort(404)
+    return jsonify(downloads[match_id])
 
 
 @app.post("/api/court")
@@ -193,6 +228,7 @@ def warm_up():
     """Loading these takes minutes the first time on a new install, so start early."""
     import librosa  # noqa: F401
     import ultralytics  # noqa: F401
+    import yt_dlp  # noqa: F401
 
 
 if __name__ == "__main__":

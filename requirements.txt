@@ -6,3 +6,4 @@ matplotlib
 flask
 imageio-ffmpeg
 pytest
+yt-dlp[default]
