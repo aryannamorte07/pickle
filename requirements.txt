@@ -3,3 +3,6 @@ opencv-python
 numpy
 librosa
 matplotlib
+flask
+imageio-ffmpeg
+pytest

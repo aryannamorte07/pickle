@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pickleball Coach</title>
+<style>
+:root{--ink:#14261f;--dim:#5c6d65;--line:#d6dfd9;--bg:#f4f7f5;--card:#fff;--court:#1f6f9c;--kitchen:#17567a;--go:#1c7a4b;--ball:#d9ec3b;--warn:#b4491c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+header{background:var(--ink);color:#fff;padding:14px 24px;display:flex;justify-content:space-between;align-items:center}
+header h1{font-size:18px;margin:0}
+main{max-width:1120px;margin:0 auto;padding:24px}
+h2{font-size:22px;margin:0 0 6px}h3{font-size:17px;margin:0 0 10px}
+p{margin:0 0 12px}.dim{color:var(--dim)}.small{font-size:14px}
+button,select,.file{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:9px 15px;cursor:pointer}
+button.main,.file{background:var(--go);border-color:var(--go);color:#fff;display:inline-block}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,select:focus-visible,.file:focus-within{outline:3px solid #7fc4a0;outline-offset:2px}
+header button{background:none;color:#fff;border-color:#ffffff55}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:20px;min-width:0}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media(max-width:820px){.two{grid-template-columns:1fr}main{padding:14px}}
+[hidden]{display:none!important}
+.players{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.player{padding:10px;text-align:left}.player[aria-pressed=true]{border:2px solid var(--go);padding:9px}
+.player img{width:100%;height:150px;object-fit:contain;background:#e6ece8;border-radius:6px;display:block;margin-bottom:8px}
+.frame{position:relative;touch-action:none}.frame img,.frame svg{width:100%;display:block}.frame svg{position:absolute;inset:0;height:100%;cursor:crosshair}
+progress{width:100%;height:14px;accent-color:var(--go)}
+video{width:100%;max-height:480px;background:#000;border-radius:8px}
+.tip{border-top:1px solid var(--line);padding:16px 0}.tip:first-of-type{border-top:0}
+.tip b{display:block;font-size:17px}.tag{font-size:13px;color:var(--dim)}.tag.p1{color:var(--warn);font-weight:600}
+.moment{padding:3px 9px;font-size:14px;margin:2px 4px 2px 0}
+.stats{display:flex;flex-wrap:wrap;gap:8px 32px}.stats div b{display:block;font-size:22px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.when{display:block;width:100%;text-align:left;margin-bottom:8px}.when[aria-pressed=true]{border-color:var(--go);box-shadow:inset 3px 0 var(--go)}
+.note{background:#fdf3e4;border:1px solid #ecd3a6;border-radius:8px;padding:10px 14px;margin-bottom:12px}
+#error{background:#fbe6df;border:1px solid #e3a48e;border-radius:8px;padding:10px 14px;margin-bottom:16px}
+dialog{border:0;border-radius:12px;padding:20px;max-width:680px;width:94vw}dialog img{max-width:100%;max-height:340px;display:block;margin:0 auto}
+</style>
+</head>
+<body>
+<header><h1>Pickleball Coach</h1><button id="home">All matches</button></header>
+<main>
+<div id="error" role="alert" hidden></div>
+
+<section id="s-upload" hidden>
+  <div class="card">
+    <h2>Upload a match</h2>
+    <p>Singles or doubles. The report covers positioning, shot choice, where to go when opponents hit, and where the ball meets the paddle.</p>
+    <label class="file">Choose video<input id="file" type="file" accept="video/*" style="position:absolute;opacity:0;width:1px"></label>
+    <div id="up" hidden style="margin-top:14px"><progress id="upbar" max="1" value="0" aria-label="Upload progress"></progress><span class="small dim">Copying the video. It stays on this computer.</span></div>
+  </div>
+  <div class="card"><h3>Filming tips</h3>
+    <p class="small" style="margin:0">Put the phone on a tripod behind one baseline, as high as you can, with all four corners in view, and don't move it. Film one game at a time so players don't switch ends. Use 60 frames a second or more, with sound: at 30 the ball moves too far between frames to see where it meets the paddle.</p></div>
+  <div class="card" id="old" hidden><h3>Your matches</h3><div id="list" class="row"></div></div>
+</section>
+
+<section id="s-court" hidden>
+  <div class="card">
+    <h2>Mark the court</h2>
+    <p id="ask" aria-live="polite"></p>
+    <div class="frame"><img id="first" alt="First frame of your video"><svg id="marks" viewBox="0 0 1 1" preserveAspectRatio="none"></svg></div>
+    <div class="row" style="margin-top:14px">
+      <button id="undo">Undo corner</button>
+      <label>Match type <select id="mode"><option value="2">Doubles (4 players)</option><option value="1">Singles (2 players)</option></select></label>
+      <button class="main" id="go" disabled>Analyse match</button>
+    </div>
+  </div>
+</section>
+
+<section id="s-wait" hidden><div class="card"><h2>Analysing</h2><p id="msg" aria-live="polite"></p><progress id="bar" max="1" value="0" aria-label="Analysis progress"></progress><p class="dim small">This can take longer than the video itself. Keep the app running.</p></div></section>
+
+<section id="s-report" hidden>
+  <div class="card"><h2 id="name"></h2><p>Choose a player to coach.</p><div class="players" id="players"></div></div>
+  <div id="quality"></div>
+  <div id="report" hidden>
+    <div class="card"><div class="stats" id="stats"></div></div>
+    <div class="two">
+      <div class="card"><h3>What to work on</h3><div id="tips"></div></div>
+      <div class="card" style="align-self:start;position:sticky;top:12px"><video id="video" controls playsinline></video></div>
+    </div>
+    <div class="card"><h3>Where to go when opponents hit</h3>
+      <p class="small dim">Pick a situation from the match, or tap the opponents' half of the court to ask about any spot.</p>
+      <div class="two"><div id="whens"></div><div><svg id="map" viewBox="-3 -4 26 52" style="width:100%;max-height:560px;cursor:crosshair" role="img" aria-label="Court map"></svg>
+      <p class="small" id="maptext" aria-live="polite"></p>
+      <div class="row small"><label id="halfwrap">Your side <select id="half"><option value="1">Left</option><option value="0">Right</option></select></label><label><input type="checkbox" id="back"> We just served (stay back)</label></div></div></div></div>
+    <div class="card"><h3>Ball on paddle</h3><div class="two"><svg id="paddle" viewBox="-6 -9 12 21" style="width:100%;max-height:380px" role="img" aria-label="Contact points on the paddle"></svg><div id="paddletext"></div></div></div>
+    <div class="card"><h3>Every shot</h3><p class="small dim">Shot names are estimates. Fix any that are wrong and the advice updates.</p><div class="scroll"><table><thead><tr><th>Time</th><th>Shot</th><th>Side</th><th>From</th><th>Avg speed</th><th>Paddle contact</th></tr></thead><tbody id="shots"></tbody></table></div></div>
+  </div>
+</section>
+
+<dialog id="dlg"><h3>Mark the contact point</h3><img id="still" alt="The moment of contact"><p class="small dim" style="margin-top:10px">Tap the paddle where the ball hit. The tip is at the top.</p><svg id="pick" viewBox="-6 -9 12 21" style="width:100%;height:240px;cursor:crosshair"></svg><button id="close">Cancel</button></dialog>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const NS='http://www.w3.org/2000/svg';
+function svg(tag,attrs,text){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(text!=null)e.textContent=text;return e}
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+let id,corners=[],info,player,report,fixing,poll;
+const ASK=['near-left','near-right','far-right','far-left'];
+const clock=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
+
+function fail(m){$('error').textContent=m;$('error').hidden=!m;if(m)scrollTo(0,0)}
+async function api(url,body){
+  const r=await fetch(url,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{});
+  const d=await r.json().catch(()=>({error:'Something went wrong. Check the terminal where the app is running.'}));
+  if(!r.ok)throw Error(d.error||'Something went wrong.');return d}
+const guard=f=>(...a)=>Promise.resolve(f(...a)).catch(e=>fail(e.message));
+function show(s){clearTimeout(poll);fail('');$('video').pause();for(const x of ['upload','court','wait','report'])$('s-'+x).hidden=x!==s}
+
+const home=guard(async()=>{show('upload');const m=await api('/api/matches');$('old').hidden=!m.length;
+  $('list').replaceChildren(...m.map(x=>{const b=el('button','',x.name+(x.ready?'':' (not analysed)'));b.onclick=guard(()=>open(x.id));return b}))});
+$('home').onclick=home;
+
+async function open(x){id=x;const s=await api(`/api/matches/${id}/status`);
+  if(s.state==='done')return results();if(s.state==='running')return wait();mark();if(s.state==='failed')fail('The analysis stopped: '+s.message)}
+
+$('file').onchange=()=>{const f=$('file').files[0];if(!f)return;fail('');$('up').hidden=false;
+  const d=new FormData();d.append('video',f);const x=new XMLHttpRequest();x.open('POST','/api/matches');
+  x.upload.onprogress=e=>$('upbar').value=e.loaded/e.total;
+  x.onerror=()=>{$('up').hidden=true;fail('The upload failed. Is the app still running?')};
+  x.onload=()=>{$('up').hidden=true;$('file').value='';let r={};try{r=JSON.parse(x.response)}catch{}
+    if(x.status!==200)return fail(r.error||'The upload failed.');id=r.id;mark()};x.send(d)};
+
+function mark(){show('court');corners=[];$('first').src=`/files/${id}/first.jpg`;draw()}
+async function draw(){const g=$('marks');g.replaceChildren();$('go').disabled=true;
+  $('ask').textContent=corners.length<4?`Tap the ${ASK[corners.length]} corner of the court (outer lines). ${corners.length} of 4 done.`:'Check that the drawn lines sit on the painted lines. If not, undo and try again.';
+  if(corners.length===4){const im=$('first');try{const lines=await api('/api/court',{corners,size:[im.naturalWidth,im.naturalHeight]});fail('');
+    for(const [a,b] of lines)g.append(svg('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:'#ffef3e','stroke-width':3,'vector-effect':'non-scaling-stroke'}));$('go').disabled=false}catch(e){fail(e.message)}}
+  for(const c of corners)g.append(svg('line',{x1:c[0],y1:c[1],x2:c[0],y2:c[1],stroke:'#ff5a2c','stroke-width':14,'stroke-linecap':'round','vector-effect':'non-scaling-stroke'}))}
+$('marks').onclick=e=>{if(corners.length>3)return;const r=$('marks').getBoundingClientRect();corners.push([(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]);draw()};
+$('undo').onclick=()=>{corners.pop();fail('');draw()};
+$('go').onclick=guard(async()=>{await api(`/api/matches/${id}/analyse`,{corners,doubles:$('mode').value==='2'});wait()});
+
+function wait(){show('wait');const tick=guard(async()=>{const s=await api(`/api/matches/${id}/status`);$('bar').value=s.progress;$('msg').textContent=`${s.message} (${Math.round(s.progress*100)}%)`;
+  if(s.state==='done')return results();if(s.state==='failed'){mark();return fail('The analysis stopped: '+s.message)}poll=setTimeout(tick,1000)});tick()}
+
+async function results(){show('report');info=await api('/api/matches/'+id);player=null;$('report').hidden=true;$('name').textContent=info.name;$('video').src='/video/'+id;
+  $('players').replaceChildren(...info.players.map(p=>{const b=el('button','player');b.setAttribute('aria-pressed',false);
+    if(p.photo){const i=el('img');i.src=`/files/${id}/player_${p.id}.jpg`;i.alt='';b.append(i)}
+    b.append(el('b','',p.label),el('div','small dim',`${p.shots} shots found`));
+    b.onclick=guard(async()=>{player=p.id;for(const c of $('players').children)c.setAttribute('aria-pressed',c===b);await load();$('report').hidden=false});return b}));
+  const q=[];if(info.ball_seen<.35)q.push(`The ball could be followed in only ${Math.round(info.ball_seen*100)}% of the video, so some shots are missing.`);
+  if(info.fps<50)q.push(`This video is ${Math.round(info.fps)} frames a second. Paddle contact can mostly only be read on slow shots; film at 60 or more, or mark contacts yourself below.`);
+  if(!info.has_sound)q.push('No usable sound was found. Sound helps find each hit.');
+  $('quality').replaceChildren(...q.map(t=>el('div','note small',t)))}
+
+function moments(ts){const d=el('div');for(const t of ts){const b=el('button','moment','▶ '+clock(t));b.onclick=()=>{const v=$('video');v.currentTime=Math.max(0,t-1.5);v.play();v.scrollIntoView({block:'nearest',behavior:'smooth'})};d.append(b)}return d}
+
+async function load(){report=await api(`/api/matches/${id}/report/${player}`);const r=report,s=r.stats;
+  const st=[['Shots',s.shots],['Rallies',s.rallies]];if(s.zones)st.push(['At the kitchen',s.zones.kitchen+'%'],['Mid-court',s.zones.transition+'%'],['Baseline',s.zones.baseline+'%']);
+  if(s.partner_gap!=null)st.push(['Gap to partner',s.partner_gap+' ft']);if(s.forehands+s.backhands)st.push(['Forehand / backhand',`${s.forehands} / ${s.backhands}`]);
+  $('stats').replaceChildren(...st.map(([k,v])=>{const d=el('div');d.append(el('b','',v),el('span','small dim',k));return d}));
+  const T=r.tips.map(t=>{const d=el('div','tip');d.append(el('span','tag p'+t.priority,t.area+(t.priority===1?' · work on this first':'')),el('b','',t.title),el('p','',t.detail));if(t.drill)d.append(el('p','small',"Drill: "+t.drill));d.append(moments(t.moments));return d});
+  if(!T.length)T.push(el('p','dim','No clear pattern to fix was found in this video. A longer match gives the coach more to go on.'));
+  $('tips').replaceChildren(...r.notes.map(n=>el('div','note small',n)),...T);
+  $('halfwrap').hidden=!info.doubles;
+  $('whens').replaceChildren(...r.responses.map(w=>{const b=el('button','when');b.setAttribute('aria-pressed',false);b.append(el('b','',w.when),el('div','small',`${w.advice} Seen ${w.count} time${w.count>1?'s':''}.`));
+    b.onclick=()=>{press(b);drawMap(w.opponent,w.ideal,w.actual);$('maptext').textContent=w.advice};return b}));
+  if(!r.responses.length)$('whens').append(el('p','dim','No opponent shots were read clearly enough. You can still tap the court.'));
+  drawMap();$('maptext').textContent='';if(r.responses.length)$('whens').firstChild.click();
+  drawPaddle($('paddle'),r.paddle.points);
+  const z=r.paddle.zones,P=[el('p','',r.paddle.read?`Contact could be read on ${r.paddle.read} of ${r.paddle.total} shots.`:"Contact couldn't be read reliably on any shot in this video, so none is guessed.")];
+  for(const k in z)P.push(el('p','',`${k[0].toUpperCase()+k.slice(1)}: ${z[k]}`));
+  P.push(el('p','small dim','To add one yourself, use "Mark" in the shot list and tap where the ball hit. After five, you get paddle advice. Points read from video are accurate to a few inches at best.'));$('paddletext').replaceChildren(...P);
+  $('shots').replaceChildren(...r.shots.map(row))}
+function press(b){for(const c of $('whens').children)c.setAttribute('aria-pressed',c===b)}
+
+function row(s){const tr=el('tr'),td=(...n)=>{const d=el('td');d.append(...n);tr.append(d)};td(moments([s.t]));
+  const sel=el('select');sel.setAttribute('aria-label','Shot type');for(const t of info.shot_types){const o=el('option','',t);o.selected=t===s.type;sel.append(o)}
+  sel.onchange=guard(async()=>{await api(`/api/matches/${id}/shots/${s.id}`,{type:sel.value});await load()});td(sel);
+  td(s.wing||'–');td(s.y>=12?'Kitchen line':s.y>=5?'Mid-court':'Baseline');td(s.speed!=null?s.speed+' mph':'–');
+  const b=el('button','moment',s.paddle?'Change':'Mark');b.onclick=()=>{fixing=s.id;$('still').src=`/files/${id}/${s.still}`;drawPaddle($('pick'),s.paddle?[{...s.paddle,zone:s.paddle_zone}]:[]);$('dlg').showModal()};
+  td((s.paddle_zone||'not readable')+' ',b);return tr}
+$('close').onclick=()=>$('dlg').close();
+function at(g,e){const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(g.getScreenCTM().inverse());return[p.x,p.y]}
+$('pick').onclick=guard(async e=>{const[x,y]=at($('pick'),e);if(Math.abs(x)>4.5||Math.abs(y)>6)return;await api(`/api/matches/${id}/shots/${fixing}`,{paddle:{along:-y,across:x}});$('dlg').close();await load()});
+
+function drawPaddle(g,pts){g.replaceChildren(svg('rect',{x:-.7,y:5,width:1.4,height:6,rx:.5,fill:'#3b4a43'}),svg('rect',{x:-4,y:-5.5,width:8,height:11,rx:1.6,fill:'#e3ebe6',stroke:'#3b4a43','stroke-width':.2}),svg('ellipse',{cx:0,cy:0,rx:2.2,ry:3,fill:'#bfe3cd'}),svg('text',{x:0,y:-6.5,'font-size':1,'text-anchor':'middle',fill:'#5c6d65'},'tip'),svg('text',{x:0,y:.35,'font-size':.8,'text-anchor':'middle',fill:'#2c6b49'},'sweet spot'));
+  for(const p of pts)g.append(svg('circle',{cx:p.across,cy:-p.along,r:.45,fill:p.zone==='sweet spot'?'#1c7a4b':'#b4491c',stroke:'#fff','stroke-width':.12}))}
+
+// The map is drawn from the player's own side: their baseline at the bottom
+function drawMap(opp,ideal,actual){const g=$('map'),Y=y=>44-y;g.replaceChildren(svg('rect',{x:-3,y:-4,width:26,height:52,fill:'#dfe8e2'}),svg('rect',{x:0,y:0,width:20,height:44,fill:'#1f6f9c'}),svg('rect',{x:0,y:15,width:20,height:14,fill:'#17567a'}));
+  const L=(a,b,c,d,w=.2,k='#fff')=>g.append(svg('line',{x1:a,y1:b,x2:c,y2:d,stroke:k,'stroke-width':w}));
+  L(0,0,20,0);L(0,44,20,44);L(0,0,0,44);L(20,0,20,44);L(0,15,20,15);L(0,29,20,29);L(10,0,10,15);L(10,29,10,44);L(-1,22,21,22,.35,'#14261f');
+  const dot=(p,c,t)=>{g.append(svg('circle',{cx:p[0],cy:Y(p[1]),r:.85,fill:c,stroke:'#fff','stroke-width':.18}),svg('text',{x:p[0],y:Y(p[1])-1.2,'font-size':1.25,'text-anchor':'middle',fill:'#fff',stroke:'#14261f','stroke-width':.35,'paint-order':'stroke'},t))};
+  if(actual&&ideal)L(actual[0],Y(actual[1]),ideal[0],Y(ideal[1]),.25,'#d9ec3b');
+  if(opp)dot(opp,'#b4491c','Opponent');if(actual)dot(actual,'#5c6d65','You were');if(ideal)dot(ideal,'#1c7a4b','Go here')}
+const ask=guard(async p=>{const w=await api('/api/position',{x:p[0],y:p[1],doubles:info.doubles,on_left:$('half').value==='1',stay_back:$('back').checked});press(null);drawMap(p,[w.x,w.y]);$('maptext').textContent='If the opponent hits from there, stand at the green spot.'});
+let asked;$('map').onclick=e=>{const[x,y]=at($('map'),e);if(y>=21||x<-3||x>23)return;asked=[x,44-y];ask(asked)};
+$('half').onchange=$('back').onchange=()=>asked&&ask(asked);
+home();
+</script>
+</body>
+</html>
