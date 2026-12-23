@@ -5,31 +5,29 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pickleball Coach</title>
 <style>
-:root{--ink:#14261f;--dim:#5c6d65;--line:#d6dfd9;--bg:#f4f7f5;--card:#fff;--court:#1f6f9c;--kitchen:#17567a;--go:#1c7a4b;--ball:#d9ec3b;--warn:#b4491c}
+:root{--ink:#142010;--dim:#52604b;--line:#d9dcb8;--bg:#fffde8;--card:#fff;--yellow:#ffe600;--neon:#39ff14;--deep:#1c6b0c;--warn:#a33a00}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
-header{background:var(--ink);color:#fff;padding:14px 24px;display:flex;justify-content:space-between;align-items:center}
-header h1{font-size:18px;margin:0}
+header{background:var(--yellow);border-bottom:3px solid var(--ink);padding:12px 24px;display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center}
+header h1{font-size:20px;font-weight:800;margin:0}nav{display:flex;flex-wrap:wrap;gap:8px}
 main{max-width:1120px;margin:0 auto;padding:24px}
 h2{font-size:22px;margin:0 0 6px}h3{font-size:17px;margin:0 0 10px}
 p{margin:0 0 12px}.dim{color:var(--dim)}.small{font-size:14px}
 button,select,.file{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:9px 15px;cursor:pointer}
-button.main,.file{background:var(--go);border-color:var(--go);color:#fff;display:inline-block}
-#link{font:inherit;border:1px solid var(--line);border-radius:8px;padding:9px 12px;flex:1;min-width:0}#link:focus-visible{outline:3px solid #7fc4a0;outline-offset:2px}
-#filelabel.off{opacity:.45;pointer-events:none}
+button.main,.file{background:var(--neon);border:2px solid var(--ink);color:var(--ink);font-weight:700;display:inline-block}
 button:disabled{opacity:.45;cursor:default}
-button:focus-visible,select:focus-visible,.file:focus-within{outline:3px solid #7fc4a0;outline-offset:2px}
-header button{background:none;color:#fff;border-color:#ffffff55}
+button:focus-visible,select:focus-visible,.file:focus-within{outline:3px solid var(--deep);outline-offset:2px}
+header button{background:none;border-color:transparent;font-weight:600}header button[aria-current=page]{background:var(--ink);color:var(--yellow)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:20px;min-width:0}
 .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:20px}
 @media(max-width:820px){.two{grid-template-columns:1fr}main{padding:14px}}
 [hidden]{display:none!important}
 .players{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
-.player{padding:10px;text-align:left}.player[aria-pressed=true]{border:2px solid var(--go);padding:9px}
+.player{padding:10px;text-align:left}.player[aria-pressed=true]{border:2px solid var(--ink);background:#eaffe5;padding:9px}
 .player img{width:100%;height:150px;object-fit:contain;background:#e6ece8;border-radius:6px;display:block;margin-bottom:8px}
 .frame{position:relative;touch-action:none}.frame img,.frame svg{width:100%;display:block}.frame svg{position:absolute;inset:0;height:100%;cursor:crosshair}
-progress{width:100%;height:14px;accent-color:var(--go)}
+progress{width:100%;height:14px;accent-color:var(--deep)}
 video{width:100%;max-height:480px;background:#000;border-radius:8px}
 .tip{border-top:1px solid var(--line);padding:16px 0}.tip:first-of-type{border-top:0}
 .tip b{display:block;font-size:17px}.tag{font-size:13px;color:var(--dim)}.tag.p1{color:var(--warn);font-weight:600}
@@ -37,34 +35,63 @@ video{width:100%;max-height:480px;background:#000;border-radius:8px}
 .stats{display:flex;flex-wrap:wrap;gap:8px 32px}.stats div b{display:block;font-size:22px}
 .scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}
 th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
-.when{display:block;width:100%;text-align:left;margin-bottom:8px}.when[aria-pressed=true]{border-color:var(--go);box-shadow:inset 3px 0 var(--go)}
+.when{display:block;width:100%;text-align:left;margin-bottom:8px}.when[aria-pressed=true]{border-color:var(--ink);background:#eaffe5}
 .note{background:#fdf3e4;border:1px solid #ecd3a6;border-radius:8px;padding:10px 14px;margin-bottom:12px}
+.auth{max-width:440px;margin:4vh auto 0}.auth .card{border:3px solid var(--ink);padding:28px}
+.auth form,.auth label{display:grid;gap:6px}.auth form{gap:16px}.auth label{font-weight:600}
+.auth input{font:inherit;width:100%;padding:11px 12px;border:1px solid #8b9580;border-radius:8px}.auth input:focus{outline:3px solid var(--neon);border-color:var(--ink)}
+.link{background:none;border:0;padding:0;color:var(--deep);text-decoration:underline;font-weight:600}
+.top{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin-bottom:20px}.top h2{font-size:28px;margin:0}
+.matches{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.match,.player{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch}
+.match{padding:0;overflow:hidden;text-align:left;border:1px solid var(--line);border-radius:12px}.match:hover{border-color:var(--ink)}
+.match img,.match svg{display:block;width:100%;height:130px;object-fit:cover;background:var(--yellow)}
+.match div{padding:12px 14px}.match b{display:block;overflow-wrap:anywhere}
+.badge{display:inline-block;background:var(--yellow);border-radius:5px;padding:1px 8px;font-size:13px;font-weight:600;margin-top:8px}.badge.ready{background:var(--neon)}
+.drop{border:3px dashed var(--ink);border-radius:12px;background:#fffbc2;padding:44px 20px;text-align:center}.drop.over{background:#d9ffd1}
 #error{background:#fbe6df;border:1px solid #e3a48e;border-radius:8px;padding:10px 14px;margin-bottom:16px}
 dialog{border:0;border-radius:12px;padding:20px;max-width:680px;width:94vw}dialog img{max-width:100%;max-height:340px;display:block;margin:0 auto}
 </style>
 </head>
 <body>
-<header><h1>Pickleball Coach</h1><button id="home">All matches</button></header>
+<header><h1>Pickleball Coach</h1><nav id="nav" hidden><button data-go="matches">My matches</button><button data-go="upload">Upload match</button><button id="logout">Log out</button></nav></header>
 <main>
 <div id="error" role="alert" hidden></div>
+
+<section id="s-login" class="auth" hidden><div class="card">
+  <h2>Log in</h2><p class="dim">See your matches and what to work on next.</p>
+  <form id="loginform"><label>Email<input id="l-email" type="email" autocomplete="email" required></label><button class="main">Log in</button></form>
+  <p style="margin:18px 0 0">New here? <button class="link" data-go="signup">Create an account</button></p>
+</div><p class="small dim">Demo version: there is no password yet, and your details stay in this browser.</p></section>
+
+<section id="s-signup" class="auth" hidden><div class="card">
+  <h2>Create your account</h2>
+  <form id="signupform">
+    <label>Name<input id="c-name" autocomplete="name" maxlength="80" required></label>
+    <label>Email<input id="c-email" type="email" autocomplete="email" required></label>
+    <label>Phone number<input id="c-phone" type="tel" autocomplete="tel" required></label>
+    <button class="main">Create account</button></form>
+  <p style="margin:18px 0 0">Already have an account? <button class="link" data-go="login">Log in</button></p>
+</div><p class="small dim">Demo version: there is no password yet, and your details stay in this browser.</p></section>
+
+<section id="s-matches" hidden>
+  <div class="top"><h2 id="hello"></h2><button class="main" data-go="upload">Upload a match</button></div>
+  <div id="mine" hidden><h3>Your uploads</h3><div class="matches" id="list" style="margin-bottom:28px"></div></div>
+  <h3>Sample matches</h3><div class="matches" id="samples"></div>
+</section>
+
+<section id="s-sample" hidden><div class="card"><span class="badge">Sample match</span><h2 id="m-name" style="margin-top:8px"></h2><p id="m-info" class="dim"></p><div class="stats" id="m-stats"></div></div>
+  <div class="card"><h3>What to work on</h3><div id="m-tips"></div></div><button data-go="matches">Back to my matches</button></section>
 
 <section id="s-upload" hidden>
   <div class="card">
     <h2>Upload a match</h2>
-    <p>Singles or doubles. The report covers positioning, shot choice, where to go when opponents hit, and where the ball meets the paddle.</p>
-    <div class="row">
-      <label class="file" id="filelabel">Choose video<input id="file" type="file" accept="video/*" style="position:absolute;opacity:0;width:1px"></label>
-      <span class="dim">or</span>
-      <form id="linkform" class="row" style="flex:1 1 320px;flex-wrap:nowrap">
-        <input id="link" type="url" required placeholder="https://" aria-label="Video link" autocomplete="off">
-        <button class="main" id="linkgo" style="white-space:nowrap">Use link</button>
-      </form>
-    </div>
-    <div id="up" hidden style="margin-top:14px"><progress id="upbar" max="1" value="0" aria-label="Video progress"></progress><span class="small dim" id="uptext" aria-live="polite"></span></div>
+    <p>Choose a singles or doubles video saved on this device. Next you'll mark the court corners.</p>
+    <div class="drop" id="drop"><p><b>Drop your video here</b></p><label class="file" id="filelabel">Choose video<input id="file" type="file" accept="video/*" style="position:absolute;opacity:0;width:1px"></label><p class="small dim" style="margin:12px 0 0">MP4 or MOV, up to 8 GB</p></div>
+    <div id="up" hidden style="margin-top:14px"><progress id="upbar" max="1" value="0" aria-label="Upload progress"></progress><span class="small dim" id="uptext"></span></div>
   </div>
   <div class="card"><h3>Filming tips</h3>
     <p class="small" style="margin:0">Put the phone on a tripod behind one baseline, as high as you can, with all four corners in view, and don't move it. Film one game at a time so players don't switch ends. Use 60 frames a second or more, with sound: at 30 the ball moves too far between frames to see where it meets the paddle.</p></div>
-  <div class="card" id="old" hidden><h3>Your matches</h3><div id="list" class="row"></div></div>
 </section>
 
 <section id="s-court" hidden>
@@ -118,34 +145,66 @@ async function api(url,body){
   const d=await r.json().catch(()=>({error:'Something went wrong. Check the terminal where the app is running.'}));
   if(!r.ok)throw Error(d.error||'Something went wrong.');return d}
 const guard=f=>(...a)=>Promise.resolve(f(...a)).catch(e=>fail(e.message));
-function show(s){clearTimeout(poll);fail('');$('video').pause();for(const x of ['upload','court','wait','report'])$('s-'+x).hidden=x!==s}
+const SCREENS=['login','signup','matches','sample','upload','court','wait','report'];
+function show(s){clearTimeout(poll);fail('');$('video').pause();for(const x of SCREENS)$('s-'+x).hidden=x!==s;
+  $('nav').hidden=!user();for(const b of document.querySelectorAll('nav [data-go]'))b.toggleAttribute('aria-current',false),b.dataset.go===s&&b.setAttribute('aria-current','page');scrollTo(0,0)}
 
-const home=guard(async()=>{show('upload');const m=await api('/api/matches');$('old').hidden=!m.length;
-  $('list').replaceChildren(...m.map(x=>{const b=el('button','',x.name+(x.ready?'':' (not analysed)'));b.onclick=guard(()=>open(x.id));return b}))});
-$('home').onclick=home;
+// Demo accounts: kept in this browser only, with no password. Replace with real sign-in before going online.
+const accounts=()=>JSON.parse(localStorage.getItem('accounts')||'{}');
+const user=()=>accounts()[localStorage.getItem('user')];
+const enter=email=>{localStorage.setItem('user',email);go('matches')};
+$('signupform').onsubmit=e=>{e.preventDefault();const name=$('c-name').value.trim(),email=$('c-email').value.trim().toLowerCase(),phone=$('c-phone').value.trim(),all=accounts();
+  if(!name)return fail('Enter your name.');
+  if(!/^[+\d\s().-]+$/.test(phone)||!/^\d{10,15}$/.test(phone.replace(/\D/g,'')))return fail('Enter a phone number with at least 10 digits.');
+  if(Object.hasOwn(all,email))return fail('That email already has an account. Log in instead.');
+  all[email]={name,email,phone};localStorage.setItem('accounts',JSON.stringify(all));e.target.reset();enter(email)};
+$('loginform').onsubmit=e=>{e.preventDefault();const email=$('l-email').value.trim().toLowerCase();
+  if(!Object.hasOwn(accounts(),email))return fail("There's no account with that email. Check it, or create an account.");e.target.reset();enter(email)};
+$('logout').onclick=()=>{localStorage.removeItem('user');go('login')};
 
-async function open(x){id=x;const s=await api(`/api/matches/${id}/status`);
+// The address after # decides the screen, so the browser's back button works
+function go(where){if(location.hash==='#'+where)route();else location.hash=where}
+for(const b of document.querySelectorAll('[data-go]'))b.onclick=()=>go(b.dataset.go);
+const route=guard(async()=>{const [where,arg]=location.hash.slice(1).split('/');
+  if(!user())return show(where==='signup'?'signup':'login');
+  if(where==='upload')return show('upload');
+  if(where==='sample'&&SAMPLES[arg])return sample(SAMPLES[arg]);
+  if(where==='match'&&arg)return open(arg);
+  return matches()});
+onhashchange=route;
+
+const SAMPLES=[
+  {name:'Saturday doubles at Riverside',info:'Doubles · Dec 19, 2026',score:'11–8',result:'Won',stats:[['At the kitchen','62%'],['Shots','84'],['Gap to partner','9 ft']],tips:[['Hit deeper returns','Most of your returns landed short, which let the other team step in.'],['Good kitchen line presence','You got to the line early and held it.']]},
+  {name:'Singles vs. Jordan',info:'Singles · Dec 13, 2026',score:'7–11',result:'Lost',stats:[['At the kitchen','31%'],['Shots','67'],['Mid-court','38%']],tips:[['Get out of the middle of the court','You spent over a third of rallies between the baseline and the kitchen.'],['Mix in more third-shot drops','Nearly all your third shots were drives.']]},
+  {name:'League night, game 2',info:'Doubles · Dec 9, 2026',score:'11–6',result:'Won',stats:[['At the kitchen','58%'],['Shots','73'],['Gap to partner','13 ft']],tips:[['Close the gap with your partner','You were often more than 12 ft apart, leaving the middle open.']]},
+  {name:'Practice with Sam',info:'Singles · Dec 2, 2026',score:'9–11',result:'Lost',stats:[['At the kitchen','44%'],['Shots','91'],['Off the tip','35%']],tips:[['Too many hits off the tip','You were reaching. Move your feet so contact is closer to your body.']]}];
+function courtArt(n){const g=svg('svg',{viewBox:'0 0 88 40',preserveAspectRatio:'xMidYMid slice','aria-hidden':true});g.append(svg('rect',{width:88,height:40,fill:'#ffe600'}),svg('rect',{x:14,y:6,width:60,height:28,fill:'#2a7d1a',stroke:'#fff','stroke-width':.8}),svg('path',{d:'M34.5 6v28M53.5 6v28M14 20h20.5M53.5 20H74',stroke:'#fff','stroke-width':.8}),svg('path',{d:'M44 4v32',stroke:'#142010','stroke-width':1}));
+  for(const [x,y] of n.startsWith('S')?[[20,13],[68,27]]:[[31,13],[31,27],[57,13],[57,27]])g.append(svg('circle',{cx:x,cy:y,r:2.2,fill:'#39ff14',stroke:'#142010','stroke-width':.6}));return g}
+function card(art,title,info,badge,ready,where){const b=el('button','match'),d=el('div');d.append(el('b','',title),el('span','small dim',info),el('br'),el('span','badge'+(ready?' ready':''),badge));b.append(art,d);b.onclick=()=>go(where);return b}
+
+async function matches(){show('matches');$('hello').textContent=`Hi, ${user().name.split(/\s+/)[0]}`;
+  $('samples').replaceChildren(...SAMPLES.map((m,i)=>card(courtArt(m.info),m.name,m.info,`${m.result} ${m.score}`,m.result==='Won','sample/'+i)));
+  const mine=await api('/api/matches');$('mine').hidden=!mine.length;
+  $('list').replaceChildren(...mine.map(m=>{const i=el('img');i.src=`/files/${m.id}/first.jpg`;i.alt='';return card(i,m.name,new Date(m.added*1000).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}),m.ready?'Report ready':'Not analysed yet',m.ready,'match/'+m.id)}))}
+const stat=([k,v])=>{const d=el('div');d.append(el('b','',v),el('span','small dim',k));return d};
+function sample(m){show('sample');$('m-name').textContent=m.name;$('m-info').textContent=m.info;$('m-stats').replaceChildren(...[[m.result,m.score],...m.stats].map(stat));
+  $('m-tips').replaceChildren(...m.tips.map(([t,d])=>{const x=el('div','tip');x.append(el('b','',t),el('p','',d));return x}))}
+
+async function open(x){id=x;const here=location.hash,s=await api(`/api/matches/${id}/status`);if(location.hash!==here)return;
   if(s.state==='done')return results();if(s.state==='running')return wait();mark();if(s.state==='failed')fail('The analysis stopped: '+s.message)}
 
-function busy(text){const on=!!text;$('up').hidden=!on;$('uptext').textContent=text||'';$('upbar').value=0;$('file').disabled=$('link').disabled=$('linkgo').disabled=on;$('filelabel').classList.toggle('off',on)}
-let linking;
-$('linkform').onsubmit=async e=>{e.preventDefault();fail('');const url=$('link').value;busy('Starting');const me=linking={};
-  try{const r=await api('/api/links',{url});
-    for(;;){const s=await api('/api/links/'+r.id);
-      if(s.state==='failed')throw Error(s.message);
-      if(s.state==='done')break;
-      if(s.progress==null)$('upbar').removeAttribute('value');else $('upbar').value=s.progress;
-      $('uptext').textContent=s.message+(s.progress==null?'':` ${Math.round(s.progress*100)}%`);
-      await new Promise(f=>setTimeout(f,500))}
-    busy();$('link').value='';if(me===linking&&!$('s-upload').hidden){id=r.id;mark()}}
-  catch(x){busy();fail(x.message)}};
-
-$('file').onchange=()=>{const f=$('file').files[0];if(!f)return;fail('');busy('Copying the video. It stays on this computer.');
+let uploading=false;
+function busy(on){uploading=on;$('up').hidden=!on;$('upbar').value=0;$('file').disabled=on;$('drop').style.opacity=on?.5:1}
+function send(f){if(!f||uploading)return;fail('');busy(true);$('uptext').textContent=`Copying ${f.name}. It stays on this computer.`;
   const d=new FormData();d.append('video',f);const x=new XMLHttpRequest();x.open('POST','/api/matches');
   x.upload.onprogress=e=>$('upbar').value=e.loaded/e.total;
-  x.onerror=()=>{busy();fail('The upload failed. Is the app still running?')};
-  x.onload=()=>{busy();$('file').value='';let r={};try{r=JSON.parse(x.response)}catch{}
-    if(x.status!==200)return fail(r.error||'The upload failed.');id=r.id;mark()};x.send(d)};
+  x.onerror=()=>{busy(false);fail('The upload failed. Is the app still running?')};
+  x.onload=()=>{busy(false);$('file').value='';let r={};try{r=JSON.parse(x.response)}catch{}
+    if(x.status!==200)return fail(r.error||'The upload failed.');if(!$('s-upload').hidden)go('match/'+r.id);else if(!$('s-matches').hidden)route()};x.send(d)}
+$('file').onchange=()=>send($('file').files[0]);
+$('drop').ondragover=e=>{e.preventDefault();$('drop').classList.add('over')};
+$('drop').ondragleave=()=>$('drop').classList.remove('over');
+$('drop').ondrop=e=>{e.preventDefault();$('drop').classList.remove('over');send(e.dataTransfer.files[0])};
 
 function mark(){show('court');corners=[];$('first').src=`/files/${id}/first.jpg`;draw()}
 async function draw(){const g=$('marks');g.replaceChildren();$('go').disabled=true;
@@ -157,7 +216,7 @@ $('marks').onclick=e=>{if(corners.length>3)return;const r=$('marks').getBounding
 $('undo').onclick=()=>{corners.pop();fail('');draw()};
 $('go').onclick=guard(async()=>{await api(`/api/matches/${id}/analyse`,{corners,doubles:$('mode').value==='2'});wait()});
 
-function wait(){show('wait');const tick=guard(async()=>{const s=await api(`/api/matches/${id}/status`);$('bar').value=s.progress;$('msg').textContent=`${s.message} (${Math.round(s.progress*100)}%)`;
+function wait(){show('wait');const tick=guard(async()=>{const s=await api(`/api/matches/${id}/status`);if($('s-wait').hidden)return;$('bar').value=s.progress;$('msg').textContent=`${s.message} (${Math.round(s.progress*100)}%)`;
   if(s.state==='done')return results();if(s.state==='failed'){mark();return fail('The analysis stopped: '+s.message)}poll=setTimeout(tick,1000)});tick()}
 
 async function results(){show('report');info=await api('/api/matches/'+id);player=null;$('report').hidden=true;$('name').textContent=info.name;$('video').src='/video/'+id;
@@ -175,7 +234,7 @@ function moments(ts){const d=el('div');for(const t of ts){const b=el('button','m
 async function load(){report=await api(`/api/matches/${id}/report/${player}`);const r=report,s=r.stats;
   const st=[['Shots',s.shots],['Rallies',s.rallies]];if(s.zones)st.push(['At the kitchen',s.zones.kitchen+'%'],['Mid-court',s.zones.transition+'%'],['Baseline',s.zones.baseline+'%']);
   if(s.partner_gap!=null)st.push(['Gap to partner',s.partner_gap+' ft']);if(s.forehands+s.backhands)st.push(['Forehand / backhand',`${s.forehands} / ${s.backhands}`]);
-  $('stats').replaceChildren(...st.map(([k,v])=>{const d=el('div');d.append(el('b','',v),el('span','small dim',k));return d}));
+  $('stats').replaceChildren(...st.map(stat));
   const T=r.tips.map(t=>{const d=el('div','tip');d.append(el('span','tag p'+t.priority,t.area+(t.priority===1?' · work on this first':'')),el('b','',t.title),el('p','',t.detail));if(t.drill)d.append(el('p','small',"Drill: "+t.drill));d.append(moments(t.moments));return d});
   if(!T.length)T.push(el('p','dim','No clear pattern to fix was found in this video. A longer match gives the coach more to go on.'));
   $('tips').replaceChildren(...r.notes.map(n=>el('div','note small',n)),...T);
@@ -201,20 +260,20 @@ $('close').onclick=()=>$('dlg').close();
 function at(g,e){const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(g.getScreenCTM().inverse());return[p.x,p.y]}
 $('pick').onclick=guard(async e=>{const[x,y]=at($('pick'),e);if(Math.abs(x)>4.5||Math.abs(y)>6)return;await api(`/api/matches/${id}/shots/${fixing}`,{paddle:{along:-y,across:x}});$('dlg').close();await load()});
 
-function drawPaddle(g,pts){g.replaceChildren(svg('rect',{x:-.7,y:5,width:1.4,height:6,rx:.5,fill:'#3b4a43'}),svg('rect',{x:-4,y:-5.5,width:8,height:11,rx:1.6,fill:'#e3ebe6',stroke:'#3b4a43','stroke-width':.2}),svg('ellipse',{cx:0,cy:0,rx:2.2,ry:3,fill:'#bfe3cd'}),svg('text',{x:0,y:-6.5,'font-size':1,'text-anchor':'middle',fill:'#5c6d65'},'tip'),svg('text',{x:0,y:.35,'font-size':.8,'text-anchor':'middle',fill:'#2c6b49'},'sweet spot'));
-  for(const p of pts)g.append(svg('circle',{cx:p.across,cy:-p.along,r:.45,fill:p.zone==='sweet spot'?'#1c7a4b':'#b4491c',stroke:'#fff','stroke-width':.12}))}
+function drawPaddle(g,pts){g.replaceChildren(svg('rect',{x:-.7,y:5,width:1.4,height:6,rx:.5,fill:'#142010'}),svg('rect',{x:-4,y:-5.5,width:8,height:11,rx:1.6,fill:'#fff27a',stroke:'#142010','stroke-width':.2}),svg('ellipse',{cx:0,cy:0,rx:2.2,ry:3,fill:'#39ff14'}),svg('text',{x:0,y:-6.5,'font-size':1,'text-anchor':'middle',fill:'#52604b'},'tip'),svg('text',{x:0,y:.35,'font-size':.8,'text-anchor':'middle',fill:'#142010'},'sweet spot'));
+  for(const p of pts)g.append(svg('circle',{cx:p.across,cy:-p.along,r:.45,fill:p.zone==='sweet spot'?'#fff':'#b4491c',stroke:'#142010','stroke-width':.12}))}
 
 // The map is drawn from the player's own side: their baseline at the bottom
-function drawMap(opp,ideal,actual){const g=$('map'),Y=y=>44-y;g.replaceChildren(svg('rect',{x:-3,y:-4,width:26,height:52,fill:'#dfe8e2'}),svg('rect',{x:0,y:0,width:20,height:44,fill:'#1f6f9c'}),svg('rect',{x:0,y:15,width:20,height:14,fill:'#17567a'}));
+function drawMap(opp,ideal,actual){const g=$('map'),Y=y=>44-y;g.replaceChildren(svg('rect',{x:-3,y:-4,width:26,height:52,fill:'#fff9b0'}),svg('rect',{x:0,y:0,width:20,height:44,fill:'#2a7d1a'}),svg('rect',{x:0,y:15,width:20,height:14,fill:'#1b5a0f'}));
   const L=(a,b,c,d,w=.2,k='#fff')=>g.append(svg('line',{x1:a,y1:b,x2:c,y2:d,stroke:k,'stroke-width':w}));
-  L(0,0,20,0);L(0,44,20,44);L(0,0,0,44);L(20,0,20,44);L(0,15,20,15);L(0,29,20,29);L(10,0,10,15);L(10,29,10,44);L(-1,22,21,22,.35,'#14261f');
-  const dot=(p,c,t)=>{g.append(svg('circle',{cx:p[0],cy:Y(p[1]),r:.85,fill:c,stroke:'#fff','stroke-width':.18}),svg('text',{x:p[0],y:Y(p[1])-1.2,'font-size':1.25,'text-anchor':'middle',fill:'#fff',stroke:'#14261f','stroke-width':.35,'paint-order':'stroke'},t))};
-  if(actual&&ideal)L(actual[0],Y(actual[1]),ideal[0],Y(ideal[1]),.25,'#d9ec3b');
-  if(opp)dot(opp,'#b4491c','Opponent');if(actual)dot(actual,'#5c6d65','You were');if(ideal)dot(ideal,'#1c7a4b','Go here')}
+  L(0,0,20,0);L(0,44,20,44);L(0,0,0,44);L(20,0,20,44);L(0,15,20,15);L(0,29,20,29);L(10,0,10,15);L(10,29,10,44);L(-1,22,21,22,.35,'#142010');
+  const dot=(p,c,t)=>{g.append(svg('circle',{cx:p[0],cy:Y(p[1]),r:.85,fill:c,stroke:'#142010','stroke-width':.18}),svg('text',{x:p[0],y:Y(p[1])-1.2,'font-size':1.25,'text-anchor':'middle',fill:'#fff',stroke:'#142010','stroke-width':.35,'paint-order':'stroke'},t))};
+  if(actual&&ideal)L(actual[0],Y(actual[1]),ideal[0],Y(ideal[1]),.25,'#ffe600');
+  if(opp)dot(opp,'#b4491c','Opponent');if(actual)dot(actual,'#fff','You were');if(ideal)dot(ideal,'#39ff14','Go here')}
 const ask=guard(async p=>{const w=await api('/api/position',{x:p[0],y:p[1],doubles:info.doubles,on_left:$('half').value==='1',stay_back:$('back').checked});press(null);drawMap(p,[w.x,w.y]);$('maptext').textContent='If the opponent hits from there, stand at the green spot.'});
 let asked;$('map').onclick=e=>{const[x,y]=at($('map'),e);if(y>=21||x<-3||x>23)return;asked=[x,44-y];ask(asked)};
 $('half').onchange=$('back').onchange=()=>asked&&ask(asked);
-home();
+route();
 </script>
 </body>
 </html>
